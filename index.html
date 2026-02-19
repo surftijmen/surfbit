@@ -31,7 +31,6 @@
       cursor: none;
     }
 
-    /* Custom cursor */
     .cursor {
       position: fixed;
       width: 12px; height: 12px;
@@ -54,7 +53,6 @@
       transition: transform 0.18s ease, width 0.3s, height 0.3s;
     }
 
-    /* Grid background */
     body::before {
       content: '';
       position: fixed;
@@ -67,7 +65,6 @@
       z-index: 0;
     }
 
-    /* NAV */
     nav {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -137,10 +134,8 @@
       transform: translateY(-1px);
     }
 
-    /* SECTIONS */
     section { position: relative; z-index: 1; }
 
-    /* HERO */
     #home {
       min-height: 100vh;
       display: flex;
@@ -161,7 +156,6 @@
       pointer-events: none;
     }
 
-    /* Animated orb */
     .orb {
       position: absolute;
       border-radius: 50%;
@@ -215,7 +209,6 @@
       color: #fff;
       animation: fadeInUp 0.9s 0.1s ease both;
     }
-    h1 .accent { color: var(--accent); }
     h1 .gradient {
       background: linear-gradient(90deg, var(--accent), var(--accent2));
       -webkit-background-clip: text;
@@ -282,7 +275,6 @@
     }
     .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* Scroll indicator */
     .scroll-hint {
       position: absolute;
       bottom: 2.5rem;
@@ -311,7 +303,6 @@
       50% { opacity: 1; transform: scaleY(1.2); }
     }
 
-    /* STATS BAR */
     .stats-bar {
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
@@ -322,9 +313,7 @@
       flex-wrap: wrap;
       background: rgba(8,14,22,0.7);
     }
-    .stat {
-      text-align: center;
-    }
+    .stat { text-align: center; }
     .stat-num {
       font-family: 'Orbitron', monospace;
       font-size: 2rem;
@@ -339,7 +328,6 @@
       margin-top: 0.3rem;
     }
 
-    /* SECTION SHARED */
     .section-inner {
       max-width: 1200px;
       margin: 0 auto;
@@ -375,7 +363,6 @@
       margin-bottom: 1.2rem;
     }
 
-    /* PROJECTS */
     #projects { background: var(--bg); }
 
     .projects-grid {
@@ -386,6 +373,32 @@
       background: var(--border);
     }
 
+    /* Loading state */
+    .projects-loading {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      padding: 4rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .loading-spinner {
+      width: 40px; height: 40px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .loading-text {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .project-card {
       background: var(--surface);
       padding: 2.4rem;
@@ -393,6 +406,8 @@
       overflow: hidden;
       transition: background 0.3s;
       cursor: none;
+      text-decoration: none;
+      display: block;
     }
     .project-card::before {
       content: '';
@@ -436,13 +451,12 @@
       border: 1px solid transparent;
       border-top-color: var(--accent);
       border-radius: 2px;
-      animation: spin 4s linear infinite;
+      animation: spinBorder 4s linear infinite;
       opacity: 0;
       transition: opacity 0.3s;
     }
     .project-card:hover .card-icon::after { opacity: 1; }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinBorder { to { transform: rotate(360deg); } }
 
     .card-title {
       font-family: 'Orbitron', monospace;
@@ -475,6 +489,15 @@
       text-transform: uppercase;
     }
 
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
     .card-status {
       display: inline-flex;
       align-items: center;
@@ -483,7 +506,6 @@
       letter-spacing: 0.15em;
       text-transform: uppercase;
       color: var(--text-dim);
-      margin-top: 1.2rem;
     }
     .status-dot {
       width: 5px; height: 5px;
@@ -491,31 +513,42 @@
       background: #4ade80;
       animation: pulse 2s ease infinite;
     }
-    .status-dot.soon { background: var(--accent3); }
 
-    /* placeholder card */
-    .project-card.add-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      min-height: 260px;
-      border: 1px dashed rgba(0,240,255,0.15);
-      background: transparent;
-    }
-    .add-card .plus {
-      font-size: 2rem;
-      color: var(--text-dim);
-      margin-bottom: 0.8rem;
-    }
-    .add-card p {
-      font-size: 0.8rem;
-      color: var(--text-dim);
+    .card-github-link {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.58rem;
       letter-spacing: 0.1em;
+      color: var(--text-dim);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: color 0.2s;
+    }
+    .card-github-link:hover { color: var(--accent); }
+
+    .card-stars {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
     }
 
-    /* ABOUT */
+    /* error state */
+    .projects-error {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      padding: 3rem;
+      text-align: center;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      color: var(--accent3);
+      letter-spacing: 0.15em;
+    }
+
     #about {
       background: linear-gradient(180deg, var(--bg) 0%, #050c14 100%);
     }
@@ -534,29 +567,11 @@
       color: var(--text-dim);
       margin-bottom: 1.2rem;
     }
-    .about-text p strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-    .about-text .highlight {
-      color: var(--accent);
-      font-style: italic;
-    }
+    .about-text p strong { color: var(--text); font-weight: 600; }
+    .about-text .highlight { color: var(--accent); font-style: italic; }
 
-    .about-visual {
-      position: relative;
-      height: 420px;
-    }
+    .about-visual { position: relative; height: 420px; }
 
-    .hexagon-grid {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Services boxes */
     .service-list {
       display: flex;
       flex-direction: column;
@@ -574,27 +589,11 @@
       cursor: none;
     }
     .service-item:hover { background: rgba(0,240,255,0.04); }
-    .service-num {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.6rem;
-      color: var(--accent);
-      opacity: 0.6;
-      min-width: 24px;
-    }
-    .service-name {
-      font-size: 0.85rem;
-      color: var(--text);
-      font-weight: 600;
-    }
-    .service-arrow {
-      margin-left: auto;
-      color: var(--text-dim);
-      font-size: 0.8rem;
-      transition: transform 0.2s, color 0.2s;
-    }
+    .service-num { font-family: 'Orbitron', monospace; font-size: 0.6rem; color: var(--accent); opacity: 0.6; min-width: 24px; }
+    .service-name { font-size: 0.85rem; color: var(--text); font-weight: 600; }
+    .service-arrow { margin-left: auto; color: var(--text-dim); font-size: 0.8rem; transition: transform 0.2s, color 0.2s; }
     .service-item:hover .service-arrow { transform: translateX(4px); color: var(--accent); }
 
-    /* About visual - animated circuit */
     .circuit-box {
       position: relative;
       width: 340px;
@@ -602,15 +601,9 @@
       border: 1px solid var(--border);
       margin: auto;
     }
-    .circuit-box::before, .circuit-box::after {
+    .circuit-box::after {
       content: '';
       position: absolute;
-    }
-    .circuit-box::before {
-      inset: 12px;
-      border: 1px solid rgba(0,240,255,0.06);
-    }
-    .circuit-box::after {
       top: -1px; left: 30px; right: 30px;
       height: 2px;
       background: linear-gradient(90deg, transparent, var(--accent), transparent);
@@ -642,12 +635,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .ai-sub {
-      font-size: 0.65rem;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
+    .ai-sub { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-dim); }
 
     .circuit-corners span {
       position: absolute;
@@ -661,10 +649,7 @@
     .circuit-corners span:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
     .circuit-corners span:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
 
-    .floating-badges {
-      position: absolute;
-      inset: 0;
-    }
+    .floating-badges { position: absolute; inset: 0; }
     .fbadge {
       position: absolute;
       font-family: 'Orbitron', monospace;
@@ -684,31 +669,12 @@
       50% { transform: translateY(-8px); }
     }
 
-    /* CONTACT CTA */
-    #contact {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-    }
-    .cta-inner {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 7rem 2rem;
-      text-align: center;
-    }
+    #contact { background: var(--surface); border-top: 1px solid var(--border); }
+    .cta-inner { max-width: 760px; margin: 0 auto; padding: 7rem 2rem; text-align: center; }
     .cta-inner h2 { margin-bottom: 1.2rem; }
-    .cta-inner p {
-      font-size: 0.95rem;
-      color: var(--text-dim);
-      line-height: 1.8;
-      margin-bottom: 2.5rem;
-    }
+    .cta-inner p { font-size: 0.95rem; color: var(--text-dim); line-height: 1.8; margin-bottom: 2.5rem; }
 
-    .contact-form {
-      display: flex;
-      gap: 0;
-      max-width: 460px;
-      margin: 0 auto;
-    }
+    .contact-form { display: flex; gap: 0; max-width: 460px; margin: 0 auto; }
     .contact-form input {
       flex: 1;
       background: rgba(0,240,255,0.04);
@@ -739,7 +705,6 @@
     }
     .contact-form button:hover { box-shadow: 0 0 24px rgba(0,240,255,0.5); }
 
-    /* FOOTER */
     footer {
       border-top: 1px solid var(--border);
       padding: 2rem 4rem;
@@ -749,21 +714,10 @@
       flex-wrap: wrap;
       gap: 1rem;
     }
-    .footer-logo {
-      font-family: 'Orbitron', monospace;
-      font-weight: 900;
-      font-size: 1rem;
-      color: #fff;
-      letter-spacing: 0.15em;
-    }
+    .footer-logo { font-family: 'Orbitron', monospace; font-weight: 900; font-size: 1rem; color: #fff; letter-spacing: 0.15em; }
     .footer-logo span { color: var(--accent); }
-    footer p {
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      letter-spacing: 0.1em;
-    }
+    footer p { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.1em; }
 
-    /* ANIMATIONS */
     @keyframes fadeInUp {
       from { opacity: 0; transform: translateY(20px); }
       to { opacity: 1; transform: translateY(0); }
@@ -777,16 +731,25 @@
       to { opacity: 1; }
     }
 
-    /* Scroll reveal */
     .reveal {
       opacity: 0;
       transform: translateY(30px);
       transition: opacity 0.7s ease, transform 0.7s ease;
     }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* GitHub source indicator */
+    .gh-source {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      margin-top: 1rem;
     }
+    .gh-source svg { width: 12px; height: 12px; fill: var(--text-dim); }
 
     @media (max-width: 768px) {
       nav { padding: 1.2rem 1.5rem; }
@@ -803,7 +766,6 @@
   <div class="cursor" id="cursor"></div>
   <div class="cursor-ring" id="cursorRing"></div>
 
-  <!-- NAV -->
   <nav>
     <a href="#home" class="logo">SURF<span>BIT</span></a>
     <ul>
@@ -815,7 +777,6 @@
     <a href="#contact" class="nav-cta">Get in Touch</a>
   </nav>
 
-  <!-- HERO -->
   <section id="home">
     <div class="hero-bg"></div>
     <div class="orb orb-1"></div>
@@ -829,7 +790,7 @@
         Built for <span class="gradient">Tomorrow</span>
       </h1>
       <p class="hero-sub">
-        SurfBit delivers cutting-edge AI consulting, automation bots, and intelligent solutions that redefine what's possible in business.
+        SurfBit delivers professional AI consulting, automation bots, and intelligent solutions that redefine what's possible in business.
       </p>
       <div class="hero-actions">
         <a href="#projects" class="btn-primary">Explore Projects</a>
@@ -843,10 +804,9 @@
     </div>
   </section>
 
-  <!-- STATS -->
   <div class="stats-bar">
     <div class="stat reveal">
-      <div class="stat-num" data-target="50">0+</div>
+      <div class="stat-num">50+</div>
       <div class="stat-label">Automations Built</div>
     </div>
     <div class="stat reveal" style="transition-delay:0.1s">
@@ -863,70 +823,23 @@
     </div>
   </div>
 
-  <!-- PROJECTS -->
   <section id="projects">
     <div class="section-inner">
       <div class="section-tag reveal">// Projects</div>
-      <h2 class="reveal">Intelligent Python<br>Automation Suite</h2>
+      <h2 class="reveal">Open Source<br>on GitHub</h2>
       <p class="reveal" style="color:var(--text-dim); max-width:540px; line-height:1.8; font-size:0.95rem; margin-bottom:0; transition-delay:0.1s">
-        A growing library of AI-powered bots and automation tools — engineered with precision, deployed at scale.
+        Live from <strong style="color:var(--text)">github.com/surftijmen</strong> — projects fetched in real-time.
       </p>
 
-      <div class="projects-grid">
-
-        <!-- Demo Project 1 -->
-        <div class="project-card reveal">
-          <div class="card-corner">v1.0</div>
-          <div class="card-icon">🤖</div>
-          <div class="card-title">DataBot Pro</div>
-          <div class="card-desc">Autonomous data scraping and processing bot. Extracts, cleans, and structures data from any web source — hands-free.</div>
-          <div class="card-tags">
-            <span class="tag">Python</span>
-            <span class="tag">BeautifulSoup</span>
-            <span class="tag">Async</span>
-          </div>
-          <div class="card-status"><span class="status-dot"></span> Live</div>
+      <div class="projects-grid" id="projectsGrid">
+        <div class="projects-loading">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">Fetching from GitHub...</div>
         </div>
-
-        <!-- Demo Project 2 -->
-        <div class="project-card reveal" style="transition-delay:0.1s">
-          <div class="card-corner">v2.1</div>
-          <div class="card-icon">📊</div>
-          <div class="card-title">Market Analyzer</div>
-          <div class="card-desc">Real-time financial market analysis bot. Reads signals, processes sentiment, and generates actionable intelligence.</div>
-          <div class="card-tags">
-            <span class="tag">Python</span>
-            <span class="tag">LangChain</span>
-            <span class="tag">OpenAI</span>
-          </div>
-          <div class="card-status"><span class="status-dot"></span> Live</div>
-        </div>
-
-        <!-- Demo Project 3 -->
-        <div class="project-card reveal" style="transition-delay:0.2s">
-          <div class="card-corner">v1.4</div>
-          <div class="card-icon">💬</div>
-          <div class="card-title">Conversational Agent</div>
-          <div class="card-desc">Context-aware customer support bot built on advanced LLMs. Integrates with any CRM or ticketing system.</div>
-          <div class="card-tags">
-            <span class="tag">Python</span>
-            <span class="tag">FastAPI</span>
-            <span class="tag">Claude</span>
-          </div>
-          <div class="card-status"><span class="status-dot soon"></span> Beta</div>
-        </div>
-
-        <!-- Add more card -->
-        <div class="project-card add-card reveal" style="transition-delay:0.3s">
-          <div class="plus">+</div>
-          <p>More Projects<br>Coming Soon</p>
-        </div>
-
       </div>
     </div>
   </section>
 
-  <!-- ABOUT -->
   <section id="about">
     <div class="section-inner">
       <div class="section-tag reveal">// About SurfBit</div>
@@ -992,7 +905,6 @@
     </div>
   </section>
 
-  <!-- CONTACT -->
   <section id="contact">
     <div class="cta-inner">
       <div class="section-tag reveal" style="justify-content:center">// Contact</div>
@@ -1007,7 +919,6 @@
     </div>
   </section>
 
-  <!-- FOOTER -->
   <footer>
     <div class="footer-logo">SURF<span>BIT</span></div>
     <p>© 2025 SurfBit. AI Consulting & Automation.</p>
@@ -1015,7 +926,7 @@
   </footer>
 
   <script>
-    // Custom cursor
+    // ─── Custom Cursor ───────────────────────────────────────────────────────
     const cursor = document.getElementById('cursor');
     const ring = document.getElementById('cursorRing');
     let mx = 0, my = 0, rx = 0, ry = 0;
@@ -1026,7 +937,6 @@
       cursor.style.top = my + 'px';
     });
 
-    // Lag ring
     (function animateRing() {
       rx += (mx - rx) * 0.12;
       ry += (my - ry) * 0.12;
@@ -1035,34 +945,27 @@
       requestAnimationFrame(animateRing);
     })();
 
-    // Hover effects on cursor
-    document.querySelectorAll('a, button, .project-card, .service-item').forEach(el => {
+    function bindCursorHover(el) {
       el.addEventListener('mouseenter', () => {
-        cursor.style.width = '20px';
-        cursor.style.height = '20px';
-        ring.style.width = '56px';
-        ring.style.height = '56px';
+        cursor.style.width = '20px'; cursor.style.height = '20px';
+        ring.style.width = '56px'; ring.style.height = '56px';
       });
       el.addEventListener('mouseleave', () => {
-        cursor.style.width = '12px';
-        cursor.style.height = '12px';
-        ring.style.width = '36px';
-        ring.style.height = '36px';
+        cursor.style.width = '12px'; cursor.style.height = '12px';
+        ring.style.width = '36px'; ring.style.height = '36px';
       });
-    });
+    }
 
-    // Scroll reveal
+    document.querySelectorAll('a, button, .service-item').forEach(bindCursorHover);
+
+    // ─── Scroll Reveal ───────────────────────────────────────────────────────
     const observer = new IntersectionObserver(entries => {
-      entries.forEach((e, i) => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-        }
-      });
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
     }, { threshold: 0.12 });
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    // Contact submit
+    // ─── Contact Submit ──────────────────────────────────────────────────────
     function handleSubmit(btn) {
       const input = btn.previousElementSibling;
       if (input.value && input.value.includes('@')) {
@@ -1075,6 +978,127 @@
         setTimeout(() => { input.style.borderColor = ''; }, 1500);
       }
     }
+
+    // ─── GitHub Project Fetcher ──────────────────────────────────────────────
+    const GITHUB_USERNAME = 'surftijmen';
+
+    // Repos to show (in order), with optional overrides for icon/description
+    const REPO_CONFIG = {
+      'bots': {
+        icon: '🤖',
+        descOverride: 'A collection of Python bots for web scraping, spam testing, and image comparison — with an HTML-based UI and async back-end.',
+        version: 'v1.0'
+      },
+      'GS-preprocessor': {
+        icon: '🧠',
+        descOverride: "Bachelor's thesis project: deblurring and denoising images as preprocessing for 3D Gaussian Splatting.",
+        version: 'v1.4'
+      },
+      'bonanzaskate': {
+        icon: '🛹',
+        descOverride: 'Skateboard app to discover and learn new tricks, built with HTML, CSS, and JavaScript.',
+        version: 'v1.0'
+      }
+    };
+
+    // Language → tag color map (just reuses accent color for now)
+    function langTag(lang) {
+      return lang || 'Code';
+    }
+
+    function getLanguageTags(repo) {
+      const tags = [];
+      if (repo.language) tags.push(repo.language);
+      return tags;
+    }
+
+    function buildCardHTML(repo, config, delay) {
+      const desc = config.descOverride || repo.description || 'No description provided.';
+      const tags = getLanguageTags(repo);
+
+      // Add extra context tags based on repo name
+      const extraTags = {
+        'bots': ['BeautifulSoup', 'Async'],
+        'GS-preprocessor': ['Jupyter', 'OpenCV'],
+        'bonanzaskate': ['HTML', 'CSS']
+      };
+      const allTags = [...tags, ...(extraTags[repo.name] || [])].slice(0, 4);
+
+      return `
+        <a class="project-card reveal" href="${repo.html_url}" target="_blank" rel="noopener" style="transition-delay:${delay}s">
+          <div class="card-corner">${config.version || 'v1.0'}</div>
+          <div class="card-icon">${config.icon || '⚙️'}</div>
+          <div class="card-title">${repo.name}</div>
+          <div class="card-desc">${desc}</div>
+          <div class="card-tags">
+            ${allTags.map(t => `<span class="tag">${t}</span>`).join('')}
+          </div>
+          <div class="card-meta">
+            <div class="card-status">
+              <span class="status-dot"></span>
+              Open Source
+            </div>
+            <div class="card-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.417 4.517 1.481-8.279L0 9.306l8.332-1.151z"/></svg>
+              ${repo.stargazers_count}
+            </div>
+          </div>
+          <div class="gh-source">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            github.com/surftijmen/${repo.name}
+          </div>
+        </a>
+      `;
+    }
+
+    async function fetchGitHubProjects() {
+      const grid = document.getElementById('projectsGrid');
+      const repoNames = Object.keys(REPO_CONFIG);
+
+      try {
+        // Fetch all repos in parallel
+        const results = await Promise.all(
+          repoNames.map(name =>
+            fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${name}`)
+              .then(r => r.ok ? r.json() : null)
+              .catch(() => null)
+          )
+        );
+
+        const cards = results
+          .map((repo, i) => {
+            if (!repo) return null;
+            const config = REPO_CONFIG[repoNames[i]];
+            return buildCardHTML(repo, config, i * 0.1);
+          })
+          .filter(Boolean);
+
+        if (cards.length === 0) {
+          grid.innerHTML = `<div class="projects-error">Could not load projects from GitHub. Visit <a href="https://github.com/${GITHUB_USERNAME}" style="color:var(--accent)">github.com/${GITHUB_USERNAME}</a></div>`;
+          return;
+        }
+
+        // Add "more coming" placeholder
+        const placeholder = `
+          <div class="project-card add-card reveal" style="transition-delay:${cards.length * 0.1}s; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:260px; background:transparent; border:1px dashed rgba(0,240,255,0.15);">
+            <div style="font-size:2rem; color:var(--text-dim); margin-bottom:0.8rem">+</div>
+            <p style="font-size:0.8rem; color:var(--text-dim); letter-spacing:0.1em">More Projects<br>Coming Soon</p>
+          </div>
+        `;
+
+        grid.innerHTML = cards.join('') + placeholder;
+
+        // Re-run scroll observer on new cards
+        grid.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        // Re-bind cursor hover
+        grid.querySelectorAll('a').forEach(bindCursorHover);
+
+      } catch (err) {
+        grid.innerHTML = `<div class="projects-error">Failed to connect to GitHub API. Check your connection.</div>`;
+      }
+    }
+
+    fetchGitHubProjects();
   </script>
 </body>
 </html>
