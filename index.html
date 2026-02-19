@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SurfBit — AI Consulting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Syne:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #020509;
+      --surface: #080e16;
+      --accent: #00f0ff;
+      --accent2: #7b2fff;
+      --accent3: #ff2d6b;
+      --text: #c8dce8;
+      --text-dim: #4a6070;
+      --border: rgba(0,240,255,0.12);
+      --glow: 0 0 30px rgba(0,240,255,0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.2s, height 0.2s, opacity 0.2s;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(0,240,255,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.3s, height 0.3s;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.4rem 4rem;
+      background: rgba(2,5,9,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: 1.4rem;
+      letter-spacing: 0.15em;
+      color: #fff;
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+    nav a {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+      position: relative;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+    nav a:hover { color: var(--accent); }
+    nav a:hover::after { width: 100%; }
+
+    .nav-cta {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--accent);
+      padding: 0.6rem 1.4rem;
+      border: none;
+      cursor: none;
+      text-decoration: none;
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+    .nav-cta:hover {
+      box-shadow: 0 0 24px rgba(0,240,255,0.6);
+      transform: translateY(-1px);
+    }
+
+    /* SECTIONS */
+    section { position: relative; z-index: 1; }
+
+    /* HERO */
+    #home {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 60%, rgba(123,47,255,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 20% 20%, rgba(0,240,255,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 80% 80%, rgba(255,45,107,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Animated orb */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: orbFloat 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .orb-1 { width: 400px; height: 400px; background: rgba(123,47,255,0.15); top: 10%; left: 5%; animation-delay: 0s; }
+    .orb-2 { width: 300px; height: 300px; background: rgba(0,240,255,0.1); top: 50%; right: 5%; animation-delay: -3s; }
+    .orb-3 { width: 250px; height: 250px; background: rgba(255,45,107,0.08); bottom: 10%; left: 30%; animation-delay: -5s; }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-40px) scale(1.05); }
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 860px; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 0.4rem 1rem;
+      margin-bottom: 2rem;
+      animation: fadeInDown 0.8s ease forwards;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    h1 {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: #fff;
+      animation: fadeInUp 0.9s 0.1s ease both;
+    }
+    h1 .accent { color: var(--accent); }
+    h1 .gradient {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      margin: 1.8rem auto 2.8rem;
+      max-width: 540px;
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--text-dim);
+      animation: fadeInUp 0.9s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.9s 0.35s ease both;
+    }
+
+    .btn-primary {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--accent);
+      padding: 0.9rem 2.2rem;
+      text-decoration: none;
+      transition: box-shadow 0.3s, transform 0.2s;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.2);
+      transform: translateX(-100%);
+      transition: transform 0.4s;
+    }
+    .btn-primary:hover::after { transform: translateX(0); }
+    .btn-primary:hover { box-shadow: 0 0 32px rgba(0,240,255,0.7), 0 0 80px rgba(0,240,255,0.2); }
+
+    .btn-secondary {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+      background: transparent;
+      padding: 0.9rem 2.2rem;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: border-color 0.3s, color 0.3s;
+      cursor: none;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeIn 1s 1s both;
+    }
+    .scroll-hint span {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollPulse 2s ease infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    /* STATS BAR */
+    .stats-bar {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 4rem;
+      display: flex;
+      justify-content: center;
+      gap: 5rem;
+      flex-wrap: wrap;
+      background: rgba(8,14,22,0.7);
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 0.3rem;
+    }
+
+    /* SECTION SHARED */
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 7rem 2rem;
+    }
+
+    .section-tag {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .section-tag::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.4;
+    }
+
+    h2 {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+    }
+
+    /* PROJECTS */
+    #projects { background: var(--bg); }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5px;
+      margin-top: 4rem;
+      background: var(--border);
+    }
+
+    .project-card {
+      background: var(--surface);
+      padding: 2.4rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+      cursor: none;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .project-card:hover::before { transform: scaleX(1); }
+    .project-card:hover { background: rgba(0,240,255,0.03); }
+
+    .card-corner {
+      position: absolute;
+      top: 0; right: 0;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      padding: 0.5rem 0.8rem;
+      border-left: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-icon {
+      width: 48px; height: 48px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      font-size: 1.4rem;
+      position: relative;
+    }
+    .card-icon::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 1px solid transparent;
+      border-top-color: var(--accent);
+      border-radius: 2px;
+      animation: spin 4s linear infinite;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .project-card:hover .card-icon::after { opacity: 1; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--text-dim);
+      margin-bottom: 1.5rem;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .tag {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .card-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 1.2rem;
+    }
+    .status-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #4ade80;
+      animation: pulse 2s ease infinite;
+    }
+    .status-dot.soon { background: var(--accent3); }
+
+    /* placeholder card */
+    .project-card.add-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 260px;
+      border: 1px dashed rgba(0,240,255,0.15);
+      background: transparent;
+    }
+    .add-card .plus {
+      font-size: 2rem;
+      color: var(--text-dim);
+      margin-bottom: 0.8rem;
+    }
+    .add-card p {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* ABOUT */
+    #about {
+      background: linear-gradient(180deg, var(--bg) 0%, #050c14 100%);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      margin-top: 4rem;
+    }
+
+    .about-text p {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: var(--text-dim);
+      margin-bottom: 1.2rem;
+    }
+    .about-text p strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .about-text .highlight {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .about-visual {
+      position: relative;
+      height: 420px;
+    }
+
+    .hexagon-grid {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Services boxes */
+    .service-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--border);
+      margin-top: 1.8rem;
+    }
+    .service-item {
+      background: var(--surface);
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: background 0.2s;
+      cursor: none;
+    }
+    .service-item:hover { background: rgba(0,240,255,0.04); }
+    .service-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.6rem;
+      color: var(--accent);
+      opacity: 0.6;
+      min-width: 24px;
+    }
+    .service-name {
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .service-arrow {
+      margin-left: auto;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      transition: transform 0.2s, color 0.2s;
+    }
+    .service-item:hover .service-arrow { transform: translateX(4px); color: var(--accent); }
+
+    /* About visual - animated circuit */
+    .circuit-box {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      border: 1px solid var(--border);
+      margin: auto;
+    }
+    .circuit-box::before, .circuit-box::after {
+      content: '';
+      position: absolute;
+    }
+    .circuit-box::before {
+      inset: 12px;
+      border: 1px solid rgba(0,240,255,0.06);
+    }
+    .circuit-box::after {
+      top: -1px; left: 30px; right: 30px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: scanline 3s ease-in-out infinite;
+    }
+    @keyframes scanline {
+      0%, 100% { top: -1px; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .circuit-inner {
+      position: absolute;
+      inset: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .ai-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .ai-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .circuit-corners span {
+      position: absolute;
+      width: 14px; height: 14px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.6;
+    }
+    .circuit-corners span:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+    .circuit-corners span:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+    .circuit-corners span:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+    .circuit-corners span:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+    .floating-badges {
+      position: absolute;
+      inset: 0;
+    }
+    .fbadge {
+      position: absolute;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0.35rem 0.7rem;
+      animation: floatBadge 5s ease-in-out infinite;
+    }
+    .fbadge:nth-child(1) { top: 10%; left: -10%; animation-delay: 0s; }
+    .fbadge:nth-child(2) { top: 60%; right: -8%; animation-delay: -1.5s; }
+    .fbadge:nth-child(3) { bottom: 5%; left: 10%; animation-delay: -3s; }
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* CONTACT CTA */
+    #contact {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .cta-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 7rem 2rem;
+      text-align: center;
+    }
+    .cta-inner h2 { margin-bottom: 1.2rem; }
+    .cta-inner p {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+    }
+
+    .contact-form {
+      display: flex;
+      gap: 0;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    .contact-form input {
+      flex: 1;
+      background: rgba(0,240,255,0.04);
+      border: 1px solid var(--border);
+      border-right: none;
+      padding: 0.9rem 1.2rem;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .contact-form input:focus { border-color: var(--accent); }
+    .contact-form input::placeholder { color: var(--text-dim); }
+    .contact-form button {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.9rem 1.5rem;
+      cursor: none;
+      transition: box-shadow 0.3s;
+      white-space: nowrap;
+    }
+    .contact-form button:hover { box-shadow: 0 0 24px rgba(0,240,255,0.5); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-logo {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #fff;
+      letter-spacing: 0.15em;
+    }
+    .footer-logo span { color: var(--accent); }
+    footer p {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      nav ul { display: none; }
+      .stats-bar { gap: 2rem; padding: 2rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-visual { height: auto; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#home" class="logo">SURF<span>BIT</span></a>
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Get in Touch</a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="home">
+    <div class="hero-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">AI-Powered Automation</div>
+      <h1>
+        Intelligent Systems<br>
+        Built for <span class="gradient">Tomorrow</span>
+      </h1>
+      <p class="hero-sub">
+        SurfBit delivers cutting-edge AI consulting, automation bots, and intelligent solutions that redefine what's possible in business.
+      </p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn-primary">Explore Projects</a>
+        <a href="#about" class="btn-secondary">Learn More</a>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat reveal">
+      <div class="stat-num" data-target="50">0+</div>
+      <div class="stat-label">Automations Built</div>
+    </div>
+    <div class="stat reveal" style="transition-delay:0.1s">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Python-Powered</div>
+    </div>
+    <div class="stat reveal" style="transition-delay:0.2s">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Bot Uptime</div>
+    </div>
+    <div class="stat reveal" style="transition-delay:0.3s">
+      <div class="stat-num">AI</div>
+      <div class="stat-label">Native Solutions</div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-inner">
+      <div class="section-tag reveal">// Projects</div>
+      <h2 class="reveal">Intelligent Python<br>Automation Suite</h2>
+      <p class="reveal" style="color:var(--text-dim); max-width:540px; line-height:1.8; font-size:0.95rem; margin-bottom:0; transition-delay:0.1s">
+        A growing library of AI-powered bots and automation tools — engineered with precision, deployed at scale.
+      </p>
+
+      <div class="projects-grid">
+
+        <!-- Demo Project 1 -->
+        <div class="project-card reveal">
+          <div class="card-corner">v1.0</div>
+          <div class="card-icon">🤖</div>
+          <div class="card-title">DataBot Pro</div>
+          <div class="card-desc">Autonomous data scraping and processing bot. Extracts, cleans, and structures data from any web source — hands-free.</div>
+          <div class="card-tags">
+            <span class="tag">Python</span>
+            <span class="tag">BeautifulSoup</span>
+            <span class="tag">Async</span>
+          </div>
+          <div class="card-status"><span class="status-dot"></span> Live</div>
+        </div>
+
+        <!-- Demo Project 2 -->
+        <div class="project-card reveal" style="transition-delay:0.1s">
+          <div class="card-corner">v2.1</div>
+          <div class="card-icon">📊</div>
+          <div class="card-title">Market Analyzer</div>
+          <div class="card-desc">Real-time financial market analysis bot. Reads signals, processes sentiment, and generates actionable intelligence.</div>
+          <div class="card-tags">
+            <span class="tag">Python</span>
+            <span class="tag">LangChain</span>
+            <span class="tag">OpenAI</span>
+          </div>
+          <div class="card-status"><span class="status-dot"></span> Live</div>
+        </div>
+
+        <!-- Demo Project 3 -->
+        <div class="project-card reveal" style="transition-delay:0.2s">
+          <div class="card-corner">v1.4</div>
+          <div class="card-icon">💬</div>
+          <div class="card-title">Conversational Agent</div>
+          <div class="card-desc">Context-aware customer support bot built on advanced LLMs. Integrates with any CRM or ticketing system.</div>
+          <div class="card-tags">
+            <span class="tag">Python</span>
+            <span class="tag">FastAPI</span>
+            <span class="tag">Claude</span>
+          </div>
+          <div class="card-status"><span class="status-dot soon"></span> Beta</div>
+        </div>
+
+        <!-- Add more card -->
+        <div class="project-card add-card reveal" style="transition-delay:0.3s">
+          <div class="plus">+</div>
+          <p>More Projects<br>Coming Soon</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-inner">
+      <div class="section-tag reveal">// About SurfBit</div>
+      <div class="about-grid">
+        <div class="about-text">
+          <h2 class="reveal">AI Expertise.<br>Real Results.</h2>
+          <div class="reveal" style="transition-delay:0.1s">
+            <p>
+              <strong>SurfBit</strong> is a specialized AI consulting and automation firm. We design, build, and deploy intelligent Python systems that transform how businesses operate — from data pipelines to autonomous agents.
+            </p>
+            <p>
+              Our work sits at the intersection of <span class="highlight">machine learning, automation engineering, and strategic consulting</span>. We don't just advise — we build.
+            </p>
+            <p>
+              Every solution is crafted to be scalable, maintainable, and genuinely impactful. We work with founders, enterprises, and teams who want AI to actually work.
+            </p>
+          </div>
+          <div class="service-list reveal" style="transition-delay:0.2s">
+            <div class="service-item">
+              <span class="service-num">01</span>
+              <span class="service-name">AI Strategy & Consulting</span>
+              <span class="service-arrow">→</span>
+            </div>
+            <div class="service-item">
+              <span class="service-num">02</span>
+              <span class="service-name">Python Bot Development</span>
+              <span class="service-arrow">→</span>
+            </div>
+            <div class="service-item">
+              <span class="service-num">03</span>
+              <span class="service-name">LLM Integration & Fine-tuning</span>
+              <span class="service-arrow">→</span>
+            </div>
+            <div class="service-item">
+              <span class="service-num">04</span>
+              <span class="service-name">Workflow Automation</span>
+              <span class="service-arrow">→</span>
+            </div>
+            <div class="service-item">
+              <span class="service-num">05</span>
+              <span class="service-name">Data Pipeline Engineering</span>
+              <span class="service-arrow">→</span>
+            </div>
+          </div>
+        </div>
+        <div class="about-visual reveal" style="transition-delay:0.3s">
+          <div class="circuit-box">
+            <div class="circuit-corners">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="circuit-inner">
+              <div class="ai-label">AI</div>
+              <div class="ai-sub">Surf the intelligence wave</div>
+            </div>
+            <div class="floating-badges">
+              <div class="fbadge">MACHINE LEARNING</div>
+              <div class="fbadge">AUTOMATION</div>
+              <div class="fbadge">PYTHON BOTS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="cta-inner">
+      <div class="section-tag reveal" style="justify-content:center">// Contact</div>
+      <h2 class="reveal">Ready to Build<br>Something Smart?</h2>
+      <p class="reveal" style="transition-delay:0.1s">
+        Whether you need a custom AI bot, a consulting engagement, or a full automation stack — SurfBit is ready. Drop your email and we'll get back to you within 24 hours.
+      </p>
+      <div class="contact-form reveal" style="transition-delay:0.2s">
+        <input type="email" placeholder="your@email.com" />
+        <button type="button" onclick="handleSubmit(this)">Connect →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">SURF<span>BIT</span></div>
+    <p>© 2025 SurfBit. AI Consulting & Automation.</p>
+    <p style="font-size:0.65rem; letter-spacing:0.15em; color:var(--text-dim)">BUILT FOR THE FUTURE</p>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    // Lag ring
+    (function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    })();
+
+    // Hover effects on cursor
+    document.querySelectorAll('a, button, .project-card, .service-item').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '20px';
+        cursor.style.height = '20px';
+        ring.style.width = '56px';
+        ring.style.height = '56px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '12px';
+        cursor.style.height = '12px';
+        ring.style.width = '36px';
+        ring.style.height = '36px';
+      });
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Contact submit
+    function handleSubmit(btn) {
+      const input = btn.previousElementSibling;
+      if (input.value && input.value.includes('@')) {
+        btn.textContent = 'Sent ✓';
+        btn.style.background = '#4ade80';
+        input.value = '';
+        setTimeout(() => { btn.textContent = 'Connect →'; btn.style.background = ''; }, 3000);
+      } else {
+        input.style.borderColor = 'var(--accent3)';
+        setTimeout(() => { input.style.borderColor = ''; }, 1500);
+      }
+    }
+  </script>
+</body>
+</html>
