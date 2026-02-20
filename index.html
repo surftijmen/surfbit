@@ -373,7 +373,6 @@
       background: var(--border);
     }
 
-    /* Loading state */
     .projects-loading {
       grid-column: 1 / -1;
       background: var(--surface);
@@ -537,7 +536,6 @@
       color: var(--text-dim);
     }
 
-    /* error state */
     .projects-error {
       grid-column: 1 / -1;
       background: var(--surface);
@@ -738,7 +736,6 @@
     }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    /* GitHub source indicator */
     .gh-source {
       display: flex;
       align-items: center;
@@ -913,8 +910,8 @@
         Whether you need a custom AI bot, a consulting engagement, or a full automation stack — SurfBit is ready. Drop your email and we'll get back to you within 24 hours.
       </p>
       <div class="contact-form reveal" style="transition-delay:0.2s">
-        <input type="email" placeholder="your@email.com" />
-        <button type="button" onclick="handleSubmit(this)">Connect →</button>
+        <input type="email" id="emailInput" placeholder="your@email.com" />
+        <button type="button" id="submitBtn" onclick="handleSubmit(this)">Connect →</button>
       </div>
     </div>
   </section>
@@ -965,24 +962,75 @@
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    // ─── Contact Submit ──────────────────────────────────────────────────────
-    function handleSubmit(btn) {
-      const input = btn.previousElementSibling;
-      if (input.value && input.value.includes('@')) {
-        btn.textContent = 'Sent ✓';
-        btn.style.background = '#4ade80';
-        input.value = '';
-        setTimeout(() => { btn.textContent = 'Connect →'; btn.style.background = ''; }, 3000);
-      } else {
+    // ─── Contact Submit (Web3Forms) ──────────────────────────────────────────
+    // ⚠️  Replace the value below with your key from https://web3forms.com
+    const WEB3FORMS_ACCESS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
+
+    async function handleSubmit(btn) {
+      const input = document.getElementById('emailInput');
+      const email = input.value.trim();
+
+      // Basic validation
+      if (!email || !email.includes('@')) {
         input.style.borderColor = 'var(--accent3)';
         setTimeout(() => { input.style.borderColor = ''; }, 1500);
+        return;
+      }
+
+      // Loading state
+      btn.textContent = 'Sending...';
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            email: email,
+            subject: 'New SurfBit Inquiry',
+            message: `New contact request from: ${email}`
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          // Success state
+          btn.textContent = 'Sent ✓';
+          btn.style.background = '#4ade80';
+          btn.style.opacity = '1';
+          btn.disabled = false;
+          input.value = '';
+          setTimeout(() => {
+            btn.textContent = 'Connect →';
+            btn.style.background = '';
+          }, 3000);
+        } else {
+          throw new Error(data.message || 'Submission failed');
+        }
+      } catch (err) {
+        // Error state
+        btn.textContent = 'Error — Retry';
+        btn.style.background = 'var(--accent3)';
+        btn.style.opacity = '1';
+        btn.disabled = false;
+        setTimeout(() => {
+          btn.textContent = 'Connect →';
+          btn.style.background = '';
+        }, 3000);
       }
     }
+
+    // Allow pressing Enter in the email input
+    document.getElementById('emailInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleSubmit(document.getElementById('submitBtn'));
+    });
 
     // ─── GitHub Project Fetcher ──────────────────────────────────────────────
     const GITHUB_USERNAME = 'surftijmen';
 
-    // Repos to show (in order), with optional overrides for icon/description
     const REPO_CONFIG = {
       'bots': {
         icon: '🤖',
@@ -1001,11 +1049,6 @@
       }
     };
 
-    // Language → tag color map (just reuses accent color for now)
-    function langTag(lang) {
-      return lang || 'Code';
-    }
-
     function getLanguageTags(repo) {
       const tags = [];
       if (repo.language) tags.push(repo.language);
@@ -1016,7 +1059,6 @@
       const desc = config.descOverride || repo.description || 'No description provided.';
       const tags = getLanguageTags(repo);
 
-      // Add extra context tags based on repo name
       const extraTags = {
         'bots': ['BeautifulSoup', 'Async'],
         'GS-preprocessor': ['Jupyter', 'OpenCV'],
@@ -1056,7 +1098,6 @@
       const repoNames = Object.keys(REPO_CONFIG);
 
       try {
-        // Fetch all repos in parallel
         const results = await Promise.all(
           repoNames.map(name =>
             fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${name}`)
@@ -1078,7 +1119,6 @@
           return;
         }
 
-        // Add "more coming" placeholder
         const placeholder = `
           <div class="project-card add-card reveal" style="transition-delay:${cards.length * 0.1}s; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:260px; background:transparent; border:1px dashed rgba(0,240,255,0.15);">
             <div style="font-size:2rem; color:var(--text-dim); margin-bottom:0.8rem">+</div>
@@ -1088,9 +1128,7 @@
 
         grid.innerHTML = cards.join('') + placeholder;
 
-        // Re-run scroll observer on new cards
         grid.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-        // Re-bind cursor hover
         grid.querySelectorAll('a').forEach(bindCursorHover);
 
       } catch (err) {
