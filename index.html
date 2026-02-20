@@ -668,25 +668,82 @@
     }
 
     #contact { background: var(--surface); border-top: 1px solid var(--border); }
-    .cta-inner { max-width: 760px; margin: 0 auto; padding: 7rem 2rem; text-align: center; }
+    .cta-inner { max-width: 860px; margin: 0 auto; padding: 7rem 2rem; text-align: center; }
     .cta-inner h2 { margin-bottom: 1.2rem; }
-    .cta-inner p { font-size: 0.95rem; color: var(--text-dim); line-height: 1.8; margin-bottom: 2.5rem; }
+    .cta-inner > p { font-size: 0.95rem; color: var(--text-dim); line-height: 1.8; margin-bottom: 2.5rem; }
 
-    .contact-form { display: flex; gap: 0; max-width: 460px; margin: 0 auto; }
-    .contact-form input {
-      flex: 1;
-      background: rgba(0,240,255,0.04);
-      border: 1px solid var(--border);
-      border-right: none;
-      padding: 0.9rem 1.2rem;
+    .contact-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .contact-form .field-full { grid-column: 1 / -1; }
+
+    .contact-form input,
+    .contact-form select,
+    .contact-form textarea {
+      width: 100%;
+      background: rgba(0,240,255,0.03);
+      border: none;
+      padding: 1rem 1.2rem;
       font-family: 'Syne', sans-serif;
       font-size: 0.85rem;
       color: var(--text);
       outline: none;
-      transition: border-color 0.3s;
+      transition: background 0.3s;
+      display: block;
+      -webkit-appearance: none;
+      appearance: none;
     }
-    .contact-form input:focus { border-color: var(--accent); }
-    .contact-form input::placeholder { color: var(--text-dim); }
+    .contact-form input:focus,
+    .contact-form select:focus,
+    .contact-form textarea:focus { background: rgba(0,240,255,0.07); }
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder { color: var(--text-dim); }
+    .contact-form select { color: var(--text-dim); cursor: none; }
+    .contact-form select option { background: var(--surface); color: var(--text); }
+    .contact-form textarea { resize: vertical; min-height: 130px; }
+
+    .form-field {
+      background: var(--surface);
+      position: relative;
+    }
+    .form-field label {
+      display: block;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 0.8rem 1.2rem 0;
+      opacity: 0.7;
+    }
+    .form-field input,
+    .form-field select,
+    .form-field textarea { padding-top: 0.3rem; }
+
+    .form-submit-row {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+      flex-wrap: wrap;
+    }
+    .form-submit-note {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+    .form-submit-note span { color: var(--accent); }
+
     .contact-form button {
       font-family: 'Orbitron', monospace;
       font-size: 0.7rem;
@@ -696,12 +753,17 @@
       background: var(--accent);
       color: var(--bg);
       border: none;
-      padding: 0.9rem 1.5rem;
+      padding: 0.9rem 2rem;
       cursor: none;
       transition: box-shadow 0.3s;
       white-space: nowrap;
     }
     .contact-form button:hover { box-shadow: 0 0 24px rgba(0,240,255,0.5); }
+
+    @media (max-width: 600px) {
+      .contact-form { grid-template-columns: 1fr; }
+      .contact-form .field-full { grid-column: 1; }
+    }
 
     footer {
       border-top: 1px solid var(--border);
@@ -848,10 +910,10 @@
               <strong>SurfBit</strong> is a specialized AI consulting and automation firm. We design, build, and deploy intelligent Python systems that transform how businesses operate — from data pipelines to autonomous agents.
             </p>
             <p>
-              Our work sits at the intersection of <span class="highlight">machine learning, automation engineering, and strategic consulting</span>. We don't just advise — we build.
+              Founded in <span class="highlight">2019</span>, SurfBit is backed by academic depth: a <span class="highlight">Master's degree in Computer Science (Cybersecurity & AI) from TU Delft</span> — one of Europe's leading technical universities. Theory meets practice in every engagement.
             </p>
             <p>
-              Every solution is crafted to be scalable, maintainable, and genuinely impactful. We work with founders, enterprises, and teams who want AI to actually work.
+              Our work sits at the intersection of <span class="highlight">machine learning, automation engineering, and strategic consulting</span>. We don't just advise — we build. Every solution is crafted to be scalable, maintainable, and genuinely impactful.
             </p>
           </div>
           <div class="service-list reveal" style="transition-delay:0.2s">
@@ -907,18 +969,63 @@
       <div class="section-tag reveal" style="justify-content:center">// Contact</div>
       <h2 class="reveal">Ready to Build<br>Something Smart?</h2>
       <p class="reveal" style="transition-delay:0.1s">
-        Whether you need a custom AI bot, a consulting engagement, or a full automation stack — SurfBit is ready. Drop your email and we'll get back to you within 24 hours.
+        Whether you need a custom AI bot, a consulting engagement, or a full automation stack — SurfBit is ready. Fill in the form and we'll get back to you within 24 hours.
       </p>
       <div class="contact-form reveal" style="transition-delay:0.2s">
-        <input type="email" id="emailInput" placeholder="your@email.com" />
-        <button type="button" id="submitBtn" onclick="handleSubmit(this)">Connect →</button>
+
+        <!-- Row 1: Name + Company -->
+        <div class="form-field">
+          <label for="nameInput">Name</label>
+          <input type="text" id="nameInput" placeholder="Jane Smith" />
+        </div>
+        <div class="form-field">
+          <label for="companyInput">Company</label>
+          <input type="text" id="companyInput" placeholder="Acme Corp (optional)" />
+        </div>
+
+        <!-- Row 2: Email + Phone -->
+        <div class="form-field">
+          <label for="emailInput">Email *</label>
+          <input type="email" id="emailInput" placeholder="jane@acme.com" />
+        </div>
+        <div class="form-field">
+          <label for="phoneInput">Phone</label>
+          <input type="tel" id="phoneInput" placeholder="+31 6 00 000 000 (optional)" />
+        </div>
+
+        <!-- Row 3: Service interest (full width) -->
+        <div class="form-field field-full">
+          <label for="serviceInput">I'm interested in</label>
+          <select id="serviceInput">
+            <option value="" disabled selected>Select a service...</option>
+            <option value="AI Strategy & Consulting">AI Strategy & Consulting</option>
+            <option value="Python Bot Development">Python Bot Development</option>
+            <option value="LLM Integration & Fine-tuning">LLM Integration & Fine-tuning</option>
+            <option value="Workflow Automation">Workflow Automation</option>
+            <option value="Data Pipeline Engineering">Data Pipeline Engineering</option>
+            <option value="Other / Not sure yet">Other / Not sure yet</option>
+          </select>
+        </div>
+
+        <!-- Row 4: Message (full width) -->
+        <div class="form-field field-full">
+          <label for="messageInput">Message</label>
+          <textarea id="messageInput" placeholder="Tell me about your project, timeline, or any questions you have..."></textarea>
+        </div>
+
+        <!-- Submit row -->
+        <div class="form-submit-row">
+          <p class="form-submit-note">Response within <span>24 hours</span> · Active since <span>2019</span></p>
+          <button type="button" id="submitBtn" onclick="handleSubmit(this)">Send Message →</button>
+        </div>
+
       </div>
     </div>
   </section>
 
   <footer>
     <div class="footer-logo">SURF<span>BIT</span></div>
-    <p>© 2025 SurfBit. AI Consulting & Automation.</p>
+    <p>© 2026 SurfBit. AI Consulting & Automation.</p>
     <p style="font-size:0.65rem; letter-spacing:0.15em; color:var(--text-dim)">BUILT FOR THE FUTURE</p>
   </footer>
 
@@ -964,16 +1071,20 @@
 
     // ─── Contact Submit (Web3Forms) ──────────────────────────────────────────
     // ⚠️  Replace the value below with your key from https://web3forms.com
-    const WEB3FORMS_ACCESS_KEY = '72fabdd9-59c4-4eda-8760-9f78210d3fec';
+    const WEB3FORMS_ACCESS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
 
     async function handleSubmit(btn) {
-      const input = document.getElementById('emailInput');
-      const email = input.value.trim();
+      const email = document.getElementById('emailInput').value.trim();
+      const name = document.getElementById('nameInput').value.trim();
+      const company = document.getElementById('companyInput').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+      const service = document.getElementById('serviceInput').value;
+      const message = document.getElementById('messageInput').value.trim();
 
-      // Basic validation
+      // Basic validation — only email is required
       if (!email || !email.includes('@')) {
-        input.style.borderColor = 'var(--accent3)';
-        setTimeout(() => { input.style.borderColor = ''; }, 1500);
+        document.getElementById('emailInput').style.outline = '1px solid var(--accent3)';
+        setTimeout(() => { document.getElementById('emailInput').style.outline = ''; }, 1500);
         return;
       }
 
@@ -988,42 +1099,47 @@
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
             access_key: WEB3FORMS_ACCESS_KEY,
-            email: email,
-            subject: 'New SurfBit Inquiry',
-            message: `New contact request from: ${email}`
+            subject: `New SurfBit Inquiry${name ? ' from ' + name : ''}`,
+            name: name || 'Anonymous',
+            email,
+            company: company || 'N/A',
+            phone: phone || 'N/A',
+            service: service || 'Not specified',
+            message: message || 'No message provided.'
           })
         });
 
         const data = await res.json();
 
         if (data.success) {
-          // Success state
           btn.textContent = 'Sent ✓';
           btn.style.background = '#4ade80';
           btn.style.opacity = '1';
           btn.disabled = false;
-          input.value = '';
+          ['nameInput','companyInput','emailInput','phoneInput','messageInput'].forEach(id => {
+            document.getElementById(id).value = '';
+          });
+          document.getElementById('serviceInput').selectedIndex = 0;
           setTimeout(() => {
-            btn.textContent = 'Connect →';
+            btn.textContent = 'Send Message →';
             btn.style.background = '';
           }, 3000);
         } else {
           throw new Error(data.message || 'Submission failed');
         }
       } catch (err) {
-        // Error state
         btn.textContent = 'Error — Retry';
         btn.style.background = 'var(--accent3)';
         btn.style.opacity = '1';
         btn.disabled = false;
         setTimeout(() => {
-          btn.textContent = 'Connect →';
+          btn.textContent = 'Send Message →';
           btn.style.background = '';
         }, 3000);
       }
     }
 
-    // Allow pressing Enter in the email input
+    // Enter key on email field still triggers submit
     document.getElementById('emailInput').addEventListener('keydown', function(e) {
       if (e.key === 'Enter') handleSubmit(document.getElementById('submitBtn'));
     });
