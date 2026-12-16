@@ -488,6 +488,34 @@
       text-transform: uppercase;
     }
 
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.4rem;
+    }
+    .card-btn {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--bg);
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.6rem 1.1rem;
+      cursor: none;
+      transition: box-shadow 0.3s, color 0.3s, border-color 0.3s;
+    }
+    .card-btn:hover { box-shadow: 0 0 24px rgba(0,240,255,0.6); }
+    .card-btn-ghost {
+      color: var(--text);
+      background: transparent;
+      border-color: var(--border);
+    }
+    .card-btn-ghost:hover { color: var(--accent); border-color: var(--accent); box-shadow: none; }
+
     .card-meta {
       display: flex;
       align-items: center;
@@ -885,9 +913,9 @@
   <section id="projects">
     <div class="section-inner">
       <div class="section-tag reveal">// Projects</div>
-      <h2 class="reveal">Open Source<br>on GitHub</h2>
+      <h2 class="reveal">Open Source<br>&amp; Fun Stuff</h2>
       <p class="reveal" style="color:var(--text-dim); max-width:540px; line-height:1.8; font-size:0.95rem; margin-bottom:0; transition-delay:0.1s">
-        Live from <strong style="color:var(--text)">github.com/surftijmen</strong> — projects fetched in real-time.
+        Live from <strong style="color:var(--text)">github.com/surftijmen</strong> — projects fetched in real-time, plus the odd free download.
       </p>
 
       <div class="projects-grid" id="projectsGrid">
@@ -1165,6 +1193,46 @@
       }
     };
 
+    // ─── Fun downloads (not on GitHub) ───────────────────────────────────────
+    // Paste a donation link (Ko-fi, PayPal.me, Buy Me a Coffee ...) to show the Donate button.
+    const DONATE_URL = '';
+
+    const FUN_PROJECT = {
+      icon: '🛏️',
+      title: "Surfbit's Extension",
+      version: 'v2.0',
+      desc: 'A Minecraft 1.8.9 Forge mod made for a Bedwars video. Every death spins a reel and lands on one of 100 disabilities, from "can\'t walk backwards" to an upside-down world. A kill gives one back, a bed gives two. Mods on Hypixel are always at your own risk.',
+      tags: ['Java', 'Forge 1.8.9', 'Bedwars', 'Just for fun'],
+      file: 'downloads/surfbits-extension-2.0.0.jar'
+    };
+
+    function buildFunCardHTML(p) {
+      const donate = DONATE_URL
+        ? `<a class="card-btn card-btn-ghost" href="${DONATE_URL}" target="_blank" rel="noopener">Donate</a>`
+        : '';
+      return `
+        <div class="project-card reveal">
+          <div class="card-corner">${p.version}</div>
+          <div class="card-icon">${p.icon}</div>
+          <div class="card-title">${p.title}</div>
+          <div class="card-desc">${p.desc}</div>
+          <div class="card-tags">
+            ${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+          </div>
+          <div class="card-actions">
+            <a class="card-btn" href="${p.file}" download>Download .jar</a>
+            ${donate}
+          </div>
+          <div class="card-meta">
+            <div class="card-status">
+              <span class="status-dot"></span>
+              Free Download
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function getLanguageTags(repo) {
       const tags = [];
       if (repo.language) tags.push(repo.language);
@@ -1211,6 +1279,11 @@
 
     async function fetchGitHubProjects() {
       const grid = document.getElementById('projectsGrid');
+      const funCard = buildFunCardHTML(FUN_PROJECT);
+      const showFunCard = () => {
+        grid.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        grid.querySelectorAll('a').forEach(bindCursorHover);
+      };
       const repoNames = Object.keys(REPO_CONFIG);
 
       try {
@@ -1231,7 +1304,8 @@
           .filter(Boolean);
 
         if (cards.length === 0) {
-          grid.innerHTML = `<div class="projects-error">Could not load projects from GitHub. Visit <a href="https://github.com/${GITHUB_USERNAME}" style="color:var(--accent)">github.com/${GITHUB_USERNAME}</a></div>`;
+          grid.innerHTML = funCard + `<div class="projects-error">Could not load projects from GitHub. Visit <a href="https://github.com/${GITHUB_USERNAME}" style="color:var(--accent)">github.com/${GITHUB_USERNAME}</a></div>`;
+          showFunCard();
           return;
         }
 
@@ -1242,13 +1316,14 @@
           </div>
         `;
 
-        grid.innerHTML = cards.join('') + placeholder;
+        grid.innerHTML = funCard + cards.join('') + placeholder;
 
         grid.querySelectorAll('.reveal').forEach(el => observer.observe(el));
         grid.querySelectorAll('a').forEach(bindCursorHover);
 
       } catch (err) {
-        grid.innerHTML = `<div class="projects-error">Failed to connect to GitHub API. Check your connection.</div>`;
+        grid.innerHTML = funCard + `<div class="projects-error">Failed to connect to GitHub API. Check your connection.</div>`;
+        showFunCard();
       }
     }
 
